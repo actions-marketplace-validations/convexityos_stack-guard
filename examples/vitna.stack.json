@@ -1,0 +1,13 @@
+{
+  "schema": "vitna.stackfile.v1",
+  "workloads": [
+    {
+      "id": "app/chat",
+      "incumbentSkuId": "openai/gpt-5.4-mini"
+    },
+    {
+      "id": "app/coding",
+      "incumbentSkuId": "anthropic/claude-sonnet-4.6"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+name: "Vitna Stack Guard"
+description: "Fail CI or emit Job Summaries when AI models in your stack face upcoming deprecation/shutdown or standing-decision drift."
+author: "ConvexityOS (Vitna)"
+
+branding:
+  icon: "shield"
+  color: "orange"
+
+inputs:
+  stackfile:
+    description: "Path to vitna.stack.json (keyless Witness check). Omit when querying live org exposure with api-key."
+    required: false
+    default: ""
+  api-key:
+    description: "Optional Vitna org push or platform key (vitna_push_... or vitna_key_...) for live /api/v1/org/exposure checks."
+    required: false
+    default: ""
+  base-url:
+    description: "Vitna API base URL."
+    required: false
+    default: "https://vitna.ai"
+  deprecation-window-days:
+    description: "Fail window in days for imminent model shutdowns."
+    required: false
+    default: "60"
+  fail-on-deprecation:
+    description: "Fail the workflow if an incumbent model is scheduled for retirement within deprecation-window-days."
+    required: false
+    default: "true"
+  fail-on-drift:
+    description: "Fail the workflow on any standing decision drift or watchdog alert."
+    required: false
+    default: "false"
+
+outputs:
+  drift_detected:
+    description: "true when any deprecation or standing-decision drift was found."
+    value: ${{ steps.guard.outputs.drift_detected }}
+  deprecated_count:
+    description: "Total deprecated incumbent models found."
+    value: ${{ steps.guard.outputs.deprecated_count }}
+  imminent_count:
+    description: "Incumbent models retiring within deprecation-window-days."
+    value: ${{ steps.guard.outputs.imminent_count }}
+  stale_decision_count:
+    description: "Standing decisions flagged stale by Witness market movement."
+    value: ${{ steps.guard.outputs.stale_decision_count }}
+  finding_count:
+    description: "Total findings emitted."
+    value: ${{ steps.guard.outputs.finding_count }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run Vitna Stack Guard
+      id: guard
+      shell: bash
+      env:
+        VITNA_KEY: ${{ inputs.api-key }}
+        VITNA_BASE_URL: ${{ inputs.base-url }}
+      run: |
+        ARGS=(--deprecation-window-days "${{ inputs.deprecation-window-days }}")
+        if [ -n "${{ inputs.stackfile }}" ]; then
+          ARGS+=(--stackfile "${{ inputs.stackfile }}")
+        fi
+        if [ "${{ inputs.fail-on-deprecation }}" = "false" ]; then
+          ARGS+=(--no-fail-on-deprecation)
+        fi
+        if [ "${{ inputs.fail-on-drift }}" = "true" ]; then
+          ARGS+=(--fail-on-drift)
+        fi
+        node "${{ github.action_path }}/scripts/stack-guard.mjs" "${ARGS[@]}"

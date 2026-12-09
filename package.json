@@ -1,0 +1,20 @@
+{
+  "name": "vitna-stack-guard",
+  "version": "1.0.0",
+  "description": "Zero-dependency GitHub Action and CLI gate that catches upcoming AI model deprecations and standing-decision drift.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "vitna-stack-guard": "scripts/stack-guard.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/convexityos/stack-guard.git"
+  },
+  "scripts": {
+    "test": "node --test tests/stack-guard.test.mjs"
+  }
+}
